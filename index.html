@@ -334,6 +334,15 @@ select.field{-webkit-appearance:none;appearance:none}
 #shSet .mini{text-decoration:none;border-color:var(--line);font-size:14px}
 .sgroup .row:last-child{border-bottom:0;padding-bottom:0}
 .more{margin-top:10px}.more summary{font:500 13px var(--fu);color:var(--mute);cursor:pointer;padding:6px 2px;list-style:none}.more summary::before{content:"＋ "}.more[open] summary::before{content:"－ "}
+.voicebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:4px 0 14px;min-height:48px;border-radius:14px;border:1.5px dashed var(--line);background:var(--bg-deep);color:var(--ink);font:700 15px var(--fu)}
+.micbig{display:grid;place-items:center;width:84px;height:84px;margin:6px auto 0;border-radius:50%;border:0;background:var(--acc);color:#fff;box-shadow:0 6px 18px rgba(211,84,27,.3);transition:transform .2s}
+.micbig.rec{animation:micp 1.2s ease-in-out infinite}@keyframes micp{50%{transform:scale(1.08);box-shadow:0 0 0 12px rgba(211,84,27,.15)}}
+#vText{margin-top:12px;min-height:84px;font-size:15px;direction:rtl;text-align:right}
+.vlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.vlist li{display:flex;align-items:center;gap:8px;background:var(--bg-deep);border-radius:14px;padding:6px 6px 6px 8px;border-inline-start:4px solid var(--strip,var(--line))}
+.vlist input{flex:1;min-width:0;border:0;background:none;font:600 15px var(--fu);color:var(--ink);padding:6px 4px}
+.vlist small{flex:none;font:500 11px var(--fu);color:var(--mute);max-width:40%;text-align:left}
+.vlist button{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--mute);font:600 18px var(--fu)}
 .linkb{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px;font:500 13px var(--fu)}
 .stgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 .stgrid div{background:var(--bg-deep);border-radius:14px;padding:12px 14px}
@@ -357,6 +366,7 @@ select.field{-webkit-appearance:none;appearance:none}
   <div class="grab"></div>
   <h2 id="aT">أضف محطة</h2>
   <p class="sub" id="aS">تنضاف للدرب حسب وقتها. <button type="button" class="linkb" id="aTpl">أو اختر من قالب</button></p>
+  <button type="button" class="voicebtn" id="aVoice"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>قل مهامك كلها بصوتك</button>
   <form id="fAdd" autocomplete="off">
     <input type="text" class="field" id="inT" placeholder="وش المهمة؟" maxlength="90" enterkeyhint="done">
     <span class="lbl">ثقلها</span>
@@ -433,6 +443,18 @@ select.field{-webkit-appearance:none;appearance:none}
   <div class="btns"><button type="button" class="sec" data-close>إغلاق</button></div>
 </section>
 
+<section class="sheet" id="shVoice" aria-label="قل مهامك">
+  <div class="grab"></div>
+  <h2>قل مهامك كلها</h2>
+  <p class="sub">قلها ورا بعض مثل ما تكلم أحد، وأنا أقسّمها محطات. مثال: «أطبع البوالص بعد الفجر وهذي أهم شي، وبعدين أروح البنك بعد الظهر، وكل يوم أمشي بعد العشاء»</p>
+  <button type="button" class="micbig" id="vMic" aria-label="ابدأ التسجيل"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <p class="note" id="vState" style="text-align:center;margin-top:8px">اضغط وتكلّم</p>
+  <textarea class="field" id="vText" rows="3" placeholder="هنا يطلع كلامك… وتقدر تكتب أو تستخدم مايك الكيبورد"></textarea>
+  <span class="lbl" id="vCount"></span>
+  <ul class="vlist" id="vList"></ul>
+  <div class="btns"><button type="button" class="sec" data-close>إلغاء</button><button type="button" class="pri" id="vGo" disabled>أضفها</button></div>
+</section>
+
 <section class="sheet" id="shTpl" aria-label="القوالب">
   <div class="grab"></div>
   <h2>القوالب</h2>
@@ -494,7 +516,7 @@ select.field{-webkit-appearance:none;appearance:none}
 <script>
 {
 const $=s=>document.querySelector(s),root=document.documentElement;
-const VER='٧.٣';
+const VER='٧.٤';
 const KEY='talaa.v1';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const persist=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
@@ -769,7 +791,7 @@ stage.addEventListener('pointercancel',e=>endDrag(e,true));
 // ———— الأوراق ————
 const scrim=$('#scrim');
 function openSheet(el){closeSheets(true);scrim.classList.add('on');el.classList.add('on');$('#tList').classList.toggle('on',el.id==='shList');$('#tRope').classList.toggle('on',el.id!=='shList')}
-function closeSheets(keep){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));scrim.classList.remove('on');if(!keep){$('#tList').classList.remove('on');$('#tRope').classList.add('on');const a=document.activeElement;a&&a.blur&&a.blur()}}
+function closeSheets(keep){if(typeof recOn!=='undefined'&&recOn)stopRec();document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));scrim.classList.remove('on');if(!keep){$('#tList').classList.remove('on');$('#tRope').classList.add('on');const a=document.activeElement;a&&a.blur&&a.blur()}}
 scrim.addEventListener('click',()=>closeSheets());
 document.querySelectorAll('.sheet').forEach(sh=>{const g=sh.querySelector('.grab');if(!g)return;g.style.cssText+='cursor:pointer;padding:8px 0;background-clip:content-box;height:21px;margin-top:-8px';
   g.addEventListener('click',()=>closeSheets());let y0=null;
@@ -980,6 +1002,57 @@ $('#tplList').addEventListener('click',e=>{const d=e.target.closest('[data-tdel]
   if(isClosed())st.closed=null;save();rebuild();renderList();closeSheets();toast(n?`انضافت ${N(n)} محطات من «${t.name}»`:'محطات القالب موجودة في الدرب')});
 $('#tplSave').addEventListener('click',()=>{const und=st.tasks.filter(t=>!t.done||true);if(!und.length){toast('الدرب فاضي');return}const nm='قالب '+dF.format(parseDay(st.day));
   tpls().push({name:nm,tasks:st.tasks.map(t=>({text:t.text,w:t.w||2,at:t.at||0,est:t.est||0,daily:!!t.daily,subs:t.subs?t.subs.map(x=>x.t):undefined}))});persist(st);openTpl();toast('انحفظ القالب: '+nm)});
+// ———— المهام بالصوت ————
+const AR_NORM=t=>t.replace(/[ً-ْـ]/g,'').replace(/\s+/g,' ').trim();
+const SLOTS=[[/(بعد|قبل)?\s*(صلا[ةه]\s*)?(الفجر|الصبح|الصباح|بدري)/,1],[/(بعد|قبل)?\s*(صلا[ةه]\s*)?(الظهر|الضهر)/,2],[/(بعد|قبل)?\s*(صلا[ةه]\s*)?العصر/,3],[/(بعد|قبل)?\s*(صلا[ةه]\s*)?المغرب/,4],[/(بعد|قبل)?\s*(صلا[ةه]\s*)?(العشاء|العشا)|(في |ب)?الليل/,5]];
+const FILL=/^(و|ف)?(ثم|بعدين|بعدها|بعد كذا|بعد ذلك|كمان|أيضا|ايضا|بعد|أبي|ابي|ابغى|أبغى|ابغا|ودي|لازم|أحتاج|احتاج|عندي|علي|يعني|طيب|اليوم|أول شي|اول شي|أولا|اولا|ثانيا|وثانيا|آخر شي|اخر شي|أخيرا|اخيرا|وبس|بس)\s+/;
+function splitVoice(raw){
+  let t=' '+AR_NORM(raw)+' ';
+  t=t.replace(/[،,.;؛؟!?\n]+/g,'|');
+  t=t.replace(/\s(?:و|ف)?(?:ثم|بعدين|بعدها|بعد كذا|بعد ذلك|وكمان|كمان|وأيضا|وايضا)\s/g,'|');
+  t=t.replace(/\s(?:و)?(?=(?:بكر[هة]|غدا|اليوم)\s)/g,'|');
+  t=t.replace(/\s(?:و)(?=(?:أ|ا|ن|ي|ت)(?!ل)[؀-ۿ]{2,})/g,'|');
+  const out=[];let tomCtx=false;
+  for(let p of t.split('|')){p=p.trim();if(/بكر[هة]|غدا|باكر/.test(p))tomCtx=true;else if(/(^|\s)اليوم(\s|$)/.test(p))tomCtx=false;let k=0;while(FILL.test(p)&&k++<4)p=p.replace(FILL,'').trim();if(p.replace(/\s/g,'').length<2)continue;
+    const o={text:p,w:2,at:0,daily:false,frog:false,tom:false};
+    if(/(أهم|اهم) (شي|شيء|حاجة)|الأهم|الاهم|ضروري|مهم جدا|مهمة جدا/.test(p)){o.w=3;o.frog=true}else if(/\bمهم\b|مهمة/.test(p))o.w=3;
+    if(/خفيف|بسيط|سريع|سريعة|بسيطة|خفيفة/.test(p))o.w=1;
+    if(/كل يوم|يوميا|يوميًا|يومي\b/.test(p))o.daily=true;
+    o.tom=tomCtx;
+    for(const [re,i] of SLOTS){const m=p.match(re);if(m){o.at=(m[1]==='قبل')?Math.max(0,i-1):i;o.text=o.text.replace(re,' ');break}}
+    o.text=o.text.replace(/(و?هذ[يا] |و?هي |و?هو )?((أهم|اهم) (شي|شيء|حاجة)|الأهم|الاهم|ضروري|مهم جدا|مهمة جدا|مهمة|\bمهم\b)/g,' ').replace(/(شي )?(خفيف|بسيط|سريع)[ةه]?/g,' ').replace(/كل يوم|يوميا|يوميًا/g,' ').replace(/بكر[هة]|غدا|باكر/g,' ').replace(/\s(في|ب|على|عند|وقت)\s*$/,' ');
+    o.text=o.text.replace(/\s+/g,' ').replace(/^(و|ف)\s+/,'').trim();let kk=0;while(FILL.test(o.text)&&kk++<4)o.text=o.text.replace(FILL,'').trim();
+    if(o.text.length<2)continue;if(o.frog&&out.some(x=>x.frog))o.frog=false;out.push(o)}
+  return out.slice(0,20)}
+let vItems=[];window.splitVoice=splitVoice;
+function renderVoice2(){const L=$('#vList');L.textContent='';
+  vItems.forEach((o,i)=>{const li=document.createElement('li');li.style.setProperty('--strip',`var(--w${o.w})`);
+    const inp=document.createElement('input');inp.value=o.text;inp.oninput=()=>{o.text=inp.value};
+    const sm=document.createElement('small');sm.textContent=[o.frog?'الأهم':'',WN[o.w],o.at?AT[o.at]:'',o.daily?'يومية':'',o.tom?'بكرة':''].filter(Boolean).join(' · ');
+    const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','شيلها');x.onclick=()=>{vItems.splice(i,1);renderVoice2()};
+    li.append(inp,sm,x);L.append(li)});
+  const n=vItems.length;$('#vCount').textContent=n?`طلع لك ${N(n)} ${n===1?'محطة':n===2?'محطتين':n<11?'محطات':'محطة'} · عدّل أو شيل اللي ما تبيه`:'';
+  $('#vGo').disabled=!n;$('#vGo').textContent=n?`أضف ${N(n)}`:'أضفها'}
+let vTimer=0;$('#vText').addEventListener('input',()=>{clearTimeout(vTimer);vTimer=setTimeout(()=>{vItems=splitVoice($('#vText').value);renderVoice2()},250)});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srec=null,recOn=false,finalTxt='';
+function stopRec(){recOn=false;$('#vMic').classList.remove('srec');$('#vState').textContent=vItems.length?'خلصت؟ راجعها تحت':'اضغط وتكلّم';try{srec&&srec.stop()}catch(e){}}
+$('#vMic').addEventListener('click',()=>{
+  if(recOn){stopRec();return}
+  if(!SR){$('#vText').focus();$('#vState').textContent='اضغط زر المايك في الكيبورد وتكلّم';return}
+  try{srec=new SR();srec.lang='ar-SA';srec.continuous=true;srec.interimResults=true;finalTxt=$('#vText').value?($('#vText').value.trim()+'، '):'';
+    srec.onresult=e=>{let fin='',tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+'، ';else tmp+=r[0].transcript}
+      finalTxt+=fin;$('#vText').value=(finalTxt+tmp).trim();vItems=splitVoice($('#vText').value);renderVoice2()};
+    srec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopRec();$('#vText').focus();$('#vState').textContent='المايك مو متاح هنا. استخدم مايك الكيبورد'}};
+    srec.onend=()=>{if(recOn){try{srec.start()}catch(e){stopRec()}}};
+    srec.start();recOn=true;$('#vMic').classList.add('srec');$('#vState').textContent='أسمعك… اضغط مرة ثانية لما تخلص'}
+  catch(e){$('#vText').focus();$('#vState').textContent='اضغط زر المايك في الكيبورد وتكلّم'}});
+function openVoice(){vItems=[];$('#vText').value='';renderVoice2();$('#vState').textContent='اضغط وتكلّم';openSheet($('#shVoice'))}
+$('#aVoice').addEventListener('click',openVoice);
+$('#vGo').addEventListener('click',()=>{stopRec();const items=vItems.filter(o=>o.text.trim());if(!items.length)return;
+  if(items.some(o=>o.frog&&!o.tom))st.tasks.forEach(t=>t.frog=false);let nT=0,nM=0;
+  for(const o of items){const t={id:uid(),text:o.text.trim().slice(0,90),done:false,daily:o.daily,w:o.w,at:o.at,est:0,frog:o.frog&&!o.tom,carry:0};if(o.tom){t.frog=false;st.tomorrow.push(t);nM++}else{st.tasks.push(t);nT++}}
+  if(nT&&isClosed())st.closed=null;save();rebuild();renderList();closeSheets();
+  toast(nM?`انضافت ${N(nT)} للدرب و${N(nM)} لبكرة`:`انضافت ${N(nT)} ${nT===1?'محطة':'محطات'} للدرب`)});
 $('#bTpl').addEventListener('click',openTpl);$('#aTpl').addEventListener('click',openTpl);
 
 // ———— المظهر ————
