@@ -553,7 +553,7 @@ select.field{-webkit-appearance:none;appearance:none}
 <script>
 {
 const $=s=>document.querySelector(s),root=document.documentElement;
-const VER='٨.١';
+const VER='٨.٢';
 const KEY='talaa.v1';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const persist=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
@@ -1222,7 +1222,7 @@ const toAr=s=>s.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function splitVoice(raw){
   let t=' '+raw.replace(/[ً-ْـ]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s+/g,' ')+' ';
   t=t.replace(/(\d)\s*[.:]\s*(\d{2})(?=\s*(?:ص|م|الصبح|العصر|المغرب|الظهر|بالليل|الليل|$|\s))/g,'$1:$2').replace(/(\d)\.(\d)/g,'$1/$2');
-  t=t.replace(/(\D):/g,'$1 ').replace(/:(\D)/g,' $1');t=t.replace(new RegExp('('+R('كل|يوم')+')\\s+(?:'+R('اثنين|اتنين')+')(?=\\s|$)','g'),'$1 الاثنين');
+  t=t.replace(/(\D):/g,'$1 ').replace(/:(\D)/g,' $1');t=t.replace(/(^|\s)([وف])(كل)(?=\s)/g,'$1$2 $3');t=t.replace(new RegExp('('+R('كل|يوم')+')\\s+(?:'+R('اثنين|اتنين')+')(?=\\s|$)','g'),'$1 الاثنين');
   t=' '+numify(t.trim())+' ';
   t=t.replace(new RegExp('('+R('كل')+'\\s+(?:'+R('يوم')+'\\s+)?(?:'+WDM.re+'))((?:\\s+و\\s*(?:'+WDM.re+'))+)','g'),(m,a,b2)=>a+b2.replace(/\s+و\s*/g,' &'));
   t=t.replace(new RegExp(R('بعد\\s+(بكره|بكرا|غدا)'),'g'),' بعدبكره ');t=t.replace(/[،,.;؛؟!?\n]+/g,'|¶');
