@@ -553,7 +553,7 @@ select.field{-webkit-appearance:none;appearance:none}
 <script>
 {
 const $=s=>document.querySelector(s),root=document.documentElement;
-const VER='٨.٢';
+const VER='٨.٣';
 const KEY='talaa.v1';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const persist=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
@@ -1300,7 +1300,7 @@ $('#vGo').addEventListener('click',()=>{stopRec();const items=vItems.filter(o=>o
     if(o.date)t.date=o.date;if(o.time)t.time=o.time;if(o.rep){t.rep=o.rep;t.rd=o.rd;if(o.wds&&o.wds.length>1)t.wds=o.wds}
     if(placeTask(t))nL++;else nT++}
   if(nT&&isClosed())st.closed=null;save();rebuild();renderList();closeSheets();
-  toast(nL&&nT?`انضافت ${N(nT)} للدرب و${N(nL)} للأيام الجاية`:nL?`انحفظت ${N(nL)} للأيام الجاية. تلقاها في «المحطات»`:`انضافت ${N(nT)} ${nT===1?'محطة':'محطات'} للدرب`)});
+  const cM=n=>n===1?'محطة وحدة':n===2?'محطتين':N(n)+(n<11?' محطات':' محطة');toast(nL&&nT?`انضافت ${cM(nT)} للدرب و${cM(nL)} للأيام الجاية`:nL?`انحفظت ${cM(nL)} للأيام الجاية. تلقاها في «المحطات»`:`انضافت ${cM(nT)} للدرب`)});
 // ملف تقويم لموعد
 const VTZ='BEGIN:VTIMEZONE\r\nTZID:Asia/Riyadh\r\nBEGIN:STANDARD\r\nDTSTART:19700101T000000\r\nTZOFFSETFROM:+0300\r\nTZOFFSETTO:+0300\r\nTZNAME:+03\r\nEND:STANDARD\r\nEND:VTIMEZONE';
 function icsFor(t){const p=t.date.replace(/-/g,''),esc=s=>s.replace(/([,;\\])/g,'\\$1');
