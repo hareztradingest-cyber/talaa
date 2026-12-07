@@ -449,7 +449,7 @@ select.field{-webkit-appearance:none;appearance:none}
 <script>
 {
 const $=s=>document.querySelector(s),root=document.documentElement;
-const VER='٧٫٠';
+const VER='٧٫١';
 const KEY='talaa.v1';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const persist=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
@@ -478,7 +478,7 @@ if(!st||!Array.isArray(st.tasks)){
     {id:uid(),text:'جهّز بوالص شحن طلبات أمس وسلّمها للمندوب',done:false,daily:true,w:3,at:1,frog:true,carry:0,sample:true},
     {id:uid(),text:'صوّر الصندوق الجديد لإعلان حراج',done:false,daily:false,w:2,at:2,frog:false,carry:0,sample:true},
     {id:uid(),text:'مشي نص ساعة',done:false,daily:true,w:2,at:3,frog:false,carry:0,sample:true},
-    {id:uid(),text:'راجع ميزانية حملة قوقل',done:false,daily:false,w:1,at:4,frog:false,carry:1,sample:true}]};
+    {id:uid(),text:'راجع ميزانية حملة قوقل',done:false,daily:false,w:1,at:4,frog:false,carry:0,sample:true}]};st.morning=st.day;
 }
 ['pocket','tomorrow','unlocked'].forEach(k=>st[k]=st[k]||[]);['log','km','notes','dw'].forEach(k=>st[k]=st[k]||{});st.car=st.car||{tone:0,acc:{}};if(st.car.tone>=3)st.car.tone=0;st.hours=st.hours||new Array(24).fill(0);st.doneTotal=st.doneTotal||0;st.templates=st.templates||null;
 const TONES_N=3;const EST=[0,15,30,60,120],ESTN=['بدون','١٥ د','٣٠ د','ساعة','ساعتين'];
@@ -551,7 +551,7 @@ function measure(){
   W=stage.clientWidth;H=stage.clientHeight;cx=W-56;
   topY=Math.round($('.hdr').getBoundingClientRect().bottom+14);$('#topfade').style.height=(topY+4)+'px';
   const barH=72+sB;$('#botfade').style.height=(barH+60)+'px';
-  G=Math.round(topY+(H-barH-topY)*.5);S=Math.round(Math.max(92,Math.min(118,(H-topY-barH)*.2)));
+  G=Math.round(topY+(H-barH-topY)*(H<720?.62:.56));S=Math.round(Math.max(92,Math.min(118,(H-topY-barH)*.2)));
   $('#fin').style.top=(topY+12)+'px';$('#empty').style.top=(topY+40)+'px';
   rebuild();
 }
@@ -726,6 +726,11 @@ const scrim=$('#scrim');
 function openSheet(el){closeSheets(true);scrim.classList.add('on');el.classList.add('on');$('#tList').classList.toggle('on',el.id==='shList');$('#tRope').classList.toggle('on',el.id!=='shList')}
 function closeSheets(keep){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));scrim.classList.remove('on');if(!keep){$('#tList').classList.remove('on');$('#tRope').classList.add('on');const a=document.activeElement;a&&a.blur&&a.blur()}}
 scrim.addEventListener('click',()=>closeSheets());
+document.querySelectorAll('.sheet').forEach(sh=>{const g=sh.querySelector('.grab');if(!g)return;g.style.cssText+='cursor:pointer;padding:8px 0;background-clip:content-box;height:21px;margin-top:-8px';
+  g.addEventListener('click',()=>closeSheets());let y0=null;
+  sh.addEventListener('touchstart',e=>{y0=sh.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0)sh.style.transform=`translateY(${dy}px)`},{passive:true});
+  sh.addEventListener('touchend',e=>{if(y0==null)return;const dy=(e.changedTouches[0]||{}).clientY-y0;sh.style.transform='';y0=null;if(dy>90)closeSheets()})});
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheets()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 const vv=window.visualViewport;if(vv){const f=()=>root.style.setProperty('--kb',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px');vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
