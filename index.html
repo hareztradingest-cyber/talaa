@@ -107,6 +107,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div><p class="date" id="date"></p><h1 id="hello">أهلاً</h1>
     <div class="meta"><button class="pill" id="streak"><svg width="13" height="13"><use href="#i-flag"/></svg><span id="stN"></span></button><button class="pill g" id="odo"><svg width="14" height="14"><use href="#i-gauge"/></svg><span id="odoN"></span></button><span class="mute" id="cnt"></span></div>
   </div>
+  <button class="pill hlp" id="bHelp" aria-label="التعليمات"><b>؟</b><span>تعليمات</span><i class="hdot" id="hDot" hidden></i></button>
   <button class="ring" id="ringBtn" aria-label="اقفل الطلعة"><svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--acc-soft)" stroke-width="5"/><circle id="rc" cx="36" cy="36" r="30" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"/></svg><b id="pct">٠<small>٪</small></b></button>
 </header>
 <div class="topfade" id="topfade"></div>
@@ -335,6 +336,22 @@ select.field{-webkit-appearance:none;appearance:none}
 #shSet .mini{text-decoration:none;border-color:var(--line);font-size:14px}
 .sgroup .row:last-child{border-bottom:0;padding-bottom:0}
 .more{margin-top:10px}.more summary{font:500 13px var(--fu);color:var(--mute);cursor:pointer;padding:6px 2px;list-style:none}.more summary::before{content:"＋ "}.more[open] summary::before{content:"－ "}
+.hlp{position:absolute;left:14px;top:calc(var(--st) + 88px);height:24px;padding:0 9px;gap:4px;pointer-events:auto;font:500 11px var(--fu);color:var(--mute)}.hlp b{font:700 13px var(--fu);color:var(--ink)}
+.hdot{position:absolute;top:-1px;left:-1px;width:8px;height:8px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+#shHelp{padding-top:0}
+.hnav{display:flex;gap:6px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}.hnav::-webkit-scrollbar{display:none}
+.hnav button{flex:none;border:1px solid var(--line);background:none;color:var(--ink);font:600 13px var(--fu);border-radius:99px;padding:7px 14px;min-height:34px}
+.hnav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hsec{padding:18px 0 8px;border-bottom:1px solid var(--line);scroll-margin-top:120px}.hsec:last-child{border-bottom:0;padding-bottom:24px}
+.hsec h3{margin:0 0 10px;font:700 18px/1.3 var(--fu)}
+.hsec h4{margin:16px 0 6px;font:700 14px var(--fu)}
+.hsec p{margin:0 0 8px;font:500 14px/1.75 var(--fu);color:var(--ink)}
+.hsec ul{margin:0;padding:0 18px 0 0;font:500 14px/1.75 var(--fu);color:var(--ink)}.hsec li{margin-bottom:4px}
+.hsec li b,.hsec p b{font-weight:700}
+.hrow{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}.hrow:last-child{border-bottom:0}
+.hk{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--bg-deep);font:700 17px var(--fu);color:var(--ink)}
+.hrow p{margin:0}.hrow b{display:block;margin-bottom:1px}
+.hex{background:var(--bg-deep);border-radius:14px;padding:12px 14px;margin-top:4px}.hex p{font-weight:600}.hex ul{color:var(--mute)}
 .micfab{position:absolute;left:calc(50% - 86px);top:-4px;width:46px;height:46px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);color:var(--acc);display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.08);padding:0}
 .micfab:active{transform:scale(.94)}
 .vtop{display:flex;align-items:center;gap:6px}
@@ -421,7 +438,7 @@ select.field{-webkit-appearance:none;appearance:none}
   <ul class="list" id="lUp"></ul>
   <div class="sec-h"><h3>الشنطة</h3><span class="mute" style="font-size:13px">اللي مو وقتها الحين</span></div>
   <ul class="list" id="lPocket"></ul>
-  <div class="links"><button class="ghost" id="bClose">اقفل الطلعة</button><button class="ghost" id="bWeek">طلعة الأسبوع</button></div><div class="links" style="margin-top:10px"><button class="sec" id="bStats">إحصائياتي</button><button class="sec" id="bTpl">القوالب</button></div><div class="links" style="margin-top:10px"><button class="sec" id="bSet">الإعدادات</button></div>
+  <div class="links"><button class="ghost" id="bClose">اقفل الطلعة</button><button class="ghost" id="bWeek">طلعة الأسبوع</button></div><div class="links" style="margin-top:10px"><button class="sec" id="bStats">إحصائياتي</button><button class="sec" id="bTpl">القوالب</button></div><div class="links" style="margin-top:10px"><button class="sec" id="bSet">الإعدادات</button><button class="sec" data-help="hTop">التعليمات</button></div>
 </section>
 
 <section class="sheet" id="shClose" aria-label="اقفل الطلعة">
@@ -472,6 +489,88 @@ select.field{-webkit-appearance:none;appearance:none}
   <div class="btns"><button type="button" class="sec" data-close>إغلاق</button></div>
 </section>
 
+<section class="sheet" id="shHelp" aria-label="التعليمات">
+  <div class="sethead"><div class="grab"></div><div class="sh-row"><h2>التعليمات</h2><button type="button" class="done-btn" data-close>تم</button></div>
+    <nav class="hnav" id="hNav"><button data-go="hTop">الفكرة</button><button data-go="hMoves">الحركات</button><button data-go="hVoice">الصوت</button><button data-go="hDates">المواعيد</button><button data-go="hDay">يومك</button><button data-go="hSet">الإعدادات</button></nav></div>
+
+  <div class="hsec" id="hTop"><h3>الفكرة</h3>
+    <p>يومك درب في النفود، وكل مهمة محطة على الدرب. كل ما خلّصت محطة تسحب الشاشة لتحت وتمشي سيارتك لها، وآخر الدرب المخيّم.</p>
+    <ul><li><b>الثقل يحدد المسافة:</b> الخفيفة ٥ كم، والعادية ١٠، والثقيلة ٢٠.</li>
+    <li><b>العدّاد:</b> يجمع كل الكيلوات من أول يوم، وكل ما وصل لرقم معيّن تنفتح لسيارتك قطعة جديدة في «الكراج».</li>
+    <li><b>وقفات الصلاة:</b> تقسم الدرب حسب أوقات الصلاة في مدينتك.</li>
+    <li><b>اليوم يبدأ الساعة ٣ الفجر:</b> إذا سهرت بعد ١٢ يحسب لك من نفس اليوم.</li></ul></div>
+
+  <div class="hsec" id="hMoves"><h3>الحركات</h3>
+    <div class="hrow"><span class="hk">↓</span><p><b>اسحب لتحت</b>قطعت المحطة الحالية.</p></div>
+    <div class="hrow"><span class="hk">↑</span><p><b>اسحب لفوق</b>ترجع آخر محطة قطعتها.</p></div>
+    <div class="hrow"><span class="hk">↔</span><p><b>اسحب البطاقة يمين أو يسار</b>تروح «الشنطة»، يعني مو وقتها الحين. ترجّعها من «المحطات».</p></div>
+    <div class="hrow"><span class="hk">●</span><p><b>اضغط على البطاقة</b>تفتحها وتعدّلها أو تشيلها.</p></div>
+    <div class="hrow"><span class="hk">◉</span><p><b>اضغط مطوّل على البطاقة الحالية</b>تشغّل مؤقت تركيز ١٥ أو ٢٥ أو ٤٥ أو ٦٠ دقيقة.</p></div>
+    <div class="hrow"><span class="hk">≡</span><p><b>المحطة اللي فيها خطوات</b>كل سحبة لتحت تقطع خطوة وحدة، وآخر خطوة تقطع المحطة.</p></div>
+    <div class="hrow"><span class="hk">٪</span><p><b>الدائرة فوق</b>نسبة يومك. اضغطها تقفل الطلعة.</p></div>
+    <div class="hrow"><span class="hk">⚑</span><p><b>العلَم والعدّاد</b>اضغطها تشوف سلسلتك وكم باقي على القطعة الجاية.</p></div></div>
+
+  <div class="hsec" id="hVoice"><h3>الإدخال الصوتي</h3>
+    <h4>كيف تبدأ</h4>
+    <ul><li>اضغط <b>زر المايك الصغير</b> جنب زر الإضافة، ويبدأ يسمعك على طول.</li>
+    <li>أو اضغط <b>+</b> ثم «قل مهامك كلها بصوتك».</li>
+    <li>تكلّم براحتك وقل كل مهامك مرة وحدة، واضغط المايك مرة ثانية لما تخلص.</li>
+    <li>إذا ما اشتغل المايك: اضغط داخل المربع واستخدم <b>مايك الكيبورد</b>، والنتيجة نفسها.</li></ul>
+    <h4>كيف يقسّم كلامك</h4>
+    <ul><li>عند «وبعدين» و«ثم» و«وبعدها».</li>
+    <li>عند «و» قبل الفعل: «أروح البنك <b>وأشتري</b> خبز» تصير محطتين.</li>
+    <li>عند كل وقفة أو جملة جديدة.</li></ul>
+    <h4>التاريخ</h4>
+    <ul><li><b>قريب:</b> بكرة، بعد بكرة، الخميس، الخميس اللي بعده، الأسبوع الجاي يوم الاثنين، نهاية الأسبوع، الويكند، نهاية الشهر.</li>
+    <li><b>بعيد:</b> بعد ٣ أيام، بعد أسبوعين، بعد شهر، بعد ٦ أشهر، بعد سنتين، في ٢٠٣٠.</li>
+    <li><b>هجري:</b> ١٥ رجب، أول رمضان، أول يوم في رمضان، نص شعبان، آخر شوال، ٣ محرم ١٤٥٠، ١٥/٩/١٤٤٨.</li>
+    <li><b>ميلادي:</b> ٢٠ مارس، ١ يناير ٢٠٣٠، ٢٠/١٢/٢٠٢٧، ١٥ شهر ٣.</li>
+    <li><b>مناسبات:</b> العيد، عيد الأضحى، يوم عرفة، بعد العيد، قبل العيد، اليوم الوطني، يوم التأسيس.</li></ul>
+    <h4>الساعة</h4>
+    <ul><li>الساعة ٤ العصر، ٩ ونص الصبح، ٨ الا ربع بالليل، ١٢ الظهر، ٣:٣٠.</li>
+    <li>بعد ساعتين، بعد نص ساعة.</li>
+    <li>بدون ساعة: بعد الفجر، بعد الظهر، قبل المغرب، بالليل.</li>
+    <li>قل «الصبح» أو «العصر» أو «بالليل» مع الرقم عشان ما يلتبس.</li></ul>
+    <h4>التكرار</h4>
+    <ul><li>كل يوم، كل خميس، كل اثنين وخميس، كل أسبوع.</li>
+    <li>كل شهر، كل ٢٧ في الشهر، كل شهر هجري يوم ١٥.</li>
+    <li>كل سنة، كل سنة هجري ١ محرم.</li></ul>
+    <h4>الأهمية</h4>
+    <ul><li>«أهم شي» أو «ضروري» أو «مستعجل»: تصير الأهم وتطلع أول الدرب.</li>
+    <li>«مهم»: ثقيلة. «شي بسيط» أو «سريع»: خفيفة.</li></ul>
+    <h4>قاعدة التاريخ</h4>
+    <p>التاريخ يمشي على كل المهام اللي بعده في <b>نفس الجملة</b>. إذا بديت جملة جديدة بدون تاريخ، ترجع لليوم. ولو قلت التاريخ بعد المهمة لحاله («أروح البنك، بكرة») يركب على المهمة اللي قبله.</p>
+    <h4>قبل ما ينضاف</h4>
+    <ul><li>تشوف كل محطة لحالها وتحتها تاريخها بالميلادي والهجري وساعتها.</li>
+    <li>اضغط على <b>التاريخ</b> أو <b>الساعة</b> تغيّرها، واضغط على <b>الثقل</b> يتبدّل، و<b>×</b> تشيل المحطة، وتقدر تعدّل نصها.</li>
+    <li>بعدها «أضف». اللي لليوم ينزل في الدرب، واللي لأيام جاية يروح «الجاي».</li></ul>
+    <h4>مثال كامل</h4>
+    <div class="hex"><p>«بكرة الساعة ١٠ الصبح اجتماع مع المورد، وكل اثنين وخميس أصوم، و١٥ رجب موعد الأسنان الساعة ٤ العصر وهذا مهم»</p>
+    <ul><li>اجتماع مع المورد · بكرة · ١٠ ص</li><li>أصوم · كل الاثنين والخميس</li><li>موعد الأسنان · ١٥ رجب · ٤ م · ثقيلة</li></ul></div></div>
+
+  <div class="hsec" id="hDates"><h3>المواعيد والتقويم</h3>
+    <ul><li><b>بالكتابة:</b> في شاشة الإضافة اختر «متى؟»: اليوم أو بكرة أو يوم ثاني. في «يوم ثاني» تختار التاريخ <b>ميلادي</b> أو <b>هجري</b>، وتحدد التكرار والساعة.</li>
+    <li><b>«الجاي»:</b> في «المحطات» تلقى كل المواعيد الجاية مرتبة بالأيام، ومكتوب عندها كم باقي والتاريخ بالتقويمين.</li>
+    <li><b>في يومها:</b> المهمة تنزل للدرب لحالها، والمكرر يتجدول للمرة الجاية.</li>
+    <li><b>تنبيه حقيقي:</b> اضغط أيقونة التقويم جنب أي موعد في «الجاي» وأضفه لتقويم الآيفون، والآيفون ينبهك قبله بنص ساعة. التطبيق لحاله ما يقدر يرسل تنبيه في وقت محدد.</li>
+    <li><b>الهجري:</b> تقويم أم القرى الرسمي محفوظ داخل التطبيق لين ٢٠٤٩. بداية رمضان والأعياد تُعلن بالرؤية وممكن تختلف بيوم، فعدّل الموعد لو تغيّر.</li></ul></div>
+
+  <div class="hsec" id="hDay"><h3>يومك</h3>
+    <ul><li><b>الشنطة:</b> المهام اللي مو وقتها. ترجّعها للدرب من «المحطات».</li>
+    <li><b>اقفل الطلعة:</b> آخر اليوم، وتختار للباقي: بكرة أو الشنطة أو تشيلها، وتحدد أهم محطة لبكرة.</li>
+    <li><b>جهّز الطلعة:</b> الصبح يسألك عن المحطات اللي انتقلت من أمس.</li>
+    <li><b>السلسلة:</b> اليوم يحسب إذا قطعت نص الدرب، ولك جالونين احتياط كل شهر للأيام اللي ما قدرت فيها.</li>
+    <li><b>طلعة الأسبوع:</b> ملخّص الأسبوع والمهام اللي تتأجّل دايم.</li>
+    <li><b>القوالب:</b> أيام جاهزة (شحن، محتوى، إعلانات)، وتقدر تحفظ درب اليوم قالب.</li></ul></div>
+
+  <div class="hsec" id="hSet"><h3>الإعدادات وبياناتك</h3>
+    <ul><li><b>بياناتك في جوالك بس.</b> إذا حذفت التطبيق تنحذف معه، فاحفظ نسخة من الإعدادات ← «احفظ في الملفات» بين فترة وفترة، وترجّعها بـ«استرجع من ملف».</li>
+    <li><b>صوت الإنجاز:</b> «كفو» بصوت الجوال، أو بصوتك المسجّل، أو صوت مكينة، أو بدون. لنطق أوضح حمّل صوت «ماجد» من إعدادات الآيفون ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات.</li>
+    <li><b>المدينة:</b> تحدد أوقات الصلاة على الدرب.</li>
+    <li><b>التثبيت:</b> افتح الرابط في Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+    <li><b>التحديث:</b> يوصل لحاله إذا فتحت التطبيق وأنت متصل بالنت، وأحياناً يحتاج تفتحه مرتين. رقم الإصدار في آخر الإعدادات.</li></ul></div>
+</section>
+
 <section class="sheet" id="shVoice" aria-label="قل مهامك">
   <div class="grab"></div>
   <h2>قل مهامك كلها</h2>
@@ -483,7 +582,7 @@ select.field{-webkit-appearance:none;appearance:none}
     <li><b>الساعة:</b> الساعة ٤ العصر، ٩ ونص الصبح، ٨ الا ربع بالليل، بعد ساعتين، بعد الظهر</li>
     <li><b>التكرار:</b> كل يوم، كل خميس، كل شهر، كل ٢٧ في الشهر، كل شهر هجري، كل سنة</li>
     <li><b>الأهمية:</b> «أهم شي» أو «ضروري» ← الأهم، «شي بسيط» ← خفيفة</li>
-    <li><b>التقسيم:</b> «وبعدين»، «ثم»، الفواصل، و«و» قبل الفعل</li></ul></details>
+    <li><b>التقسيم:</b> «وبعدين»، «ثم»، الفواصل، و«و» قبل الفعل</li></ul><button type="button" class="linkb" data-help="hVoice" style="margin:2px 18px 6px 0">الدليل الكامل للإدخال الصوتي</button></details>
   <button type="button" class="micbig" id="vMic" aria-label="ابدأ التسجيل"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <p class="note" id="vState" style="text-align:center;margin-top:8px">اضغط وتكلّم</p>
   <textarea class="field" id="vText" rows="3" placeholder="هنا يطلع كلامك… وتقدر تكتب أو تستخدم مايك الكيبورد"></textarea>
@@ -553,7 +652,7 @@ select.field{-webkit-appearance:none;appearance:none}
 <script>
 {
 const $=s=>document.querySelector(s),root=document.documentElement;
-const VER='٨.٣';
+const VER='٨.٤';
 const KEY='talaa.v1';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const persist=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
@@ -1316,6 +1415,16 @@ async function exportIcs(id){const f=findT(id);if(!f)return;const t=f.t;const tx
 
 $('#bTpl').addEventListener('click',openTpl);$('#aTpl').addEventListener('click',openTpl);
 
+// ———— التعليمات ————
+function openHelp(sec){st.helpSeen=1;persist(st);$('#hDot').hidden=true;openSheet($('#shHelp'));const sh=$('#shHelp');
+  const go=id=>{const el=$('#'+id);if(!el)return;sh.scrollTop=id==='hTop'?0:el.offsetTop-sh.querySelector('.sethead').offsetHeight+2;markNav(id)};
+  requestAnimationFrame(()=>go(sec||'hTop'))}
+function markNav(id){document.querySelectorAll('#hNav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id))}
+$('#hNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const sh=$('#shHelp'),el=$('#'+b.dataset.go);sh.scrollTo({top:b.dataset.go==='hTop'?0:el.offsetTop-sh.querySelector('.sethead').offsetHeight+2,behavior:'smooth'});markNav(b.dataset.go)});
+$('#shHelp').addEventListener('scroll',()=>{const sh=$('#shHelp'),hd=sh.querySelector('.sethead').offsetHeight;let cur='hTop';sh.querySelectorAll('.hsec').forEach(x=>{if(x.offsetTop-hd-40<=sh.scrollTop)cur=x.id});markNav(cur)},{passive:true});
+$('#bHelp').addEventListener('click',()=>openHelp('hTop'));
+document.addEventListener('click',e=>{const h=e.target.closest('[data-help]');if(h){e.preventDefault();openHelp(h.dataset.help)}});
+$('#hDot').hidden=!!st.helpSeen;
 // ———— المظهر ————
 const THEMES=[['auto','تلقائي'],['light','فاتح'],['dark','داكن']];
 function applyTheme(){const t=st.theme||'auto';if(t==='auto')delete root.dataset.theme;else root.dataset.theme=t}
