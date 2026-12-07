@@ -300,10 +300,36 @@ select.field{-webkit-appearance:none;appearance:none}
 .sec-h{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
 .sec-h h3{margin:0;font:700 18px/1.2 var(--fu)}
 .empty-l{color:var(--mute);font-size:14px;padding:12px 2px}
-.links{display:flex;gap:10px;margin-top:18px}.links>*{flex:1}
+.links button{white-space:nowrap}.links{display:flex;gap:10px;margin-top:18px}.links>*{flex:1}
 .cl li{flex-wrap:wrap;padding:8px 0}
 .cl .opts{display:flex;gap:6px;width:100%;padding-bottom:4px;flex-wrap:wrap}
 .note{font:500 13px/1.5 var(--fu);color:var(--mute);margin-top:10px}
+#shSet{padding-top:0}
+.sethead{position:sticky;top:0;z-index:2;background:var(--card);padding-top:10px;margin:0 -20px;padding-inline:20px;border-bottom:1px solid var(--line)}
+.sh-row{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px}
+.done-btn{border:0;background:var(--bg-deep);color:var(--ink);font:700 15px var(--fu);border-radius:99px;padding:8px 18px;min-height:40px}
+.sgroup{padding:18px 0 20px;border-bottom:1px solid var(--line)}
+.sgroup h3{margin:0 0 12px;font:700 17px/1.2 var(--fu)}
+.sgroup .lbl:first-of-type{margin-top:0}
+.frow{display:block;margin-top:12px}.frow:first-of-type{margin-top:0}
+.frow>span{display:block;font:500 13px var(--fu);color:var(--mute);margin:0 2px 6px}
+.frow .field{margin-top:0}
+.frow small{display:block;font:500 12px var(--fu);color:var(--mute);margin:6px 2px 0}
+.selwrap{position:relative}.selwrap::after{content:"";position:absolute;left:18px;top:50%;width:8px;height:8px;border-left:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(-45deg);pointer-events:none}
+.seg.grid2{display:grid;grid-template-columns:1fr 1fr}
+.seg.grid2 span{height:42px;font-size:14px}
+.lbl small{font-weight:500;color:var(--mute);margin-inline-start:6px}
+.garage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gacc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:none;font:600 13px/1.3 var(--fu);color:var(--ink);padding:8px 4px;text-align:center}
+.gacc small{font:500 11px var(--fu);color:var(--mute)}
+.gacc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.gacc.on small{color:var(--ink)}
+.gacc:disabled{opacity:.45;border-style:dashed}
+.sfoot{text-align:center;padding:22px 0 6px}.sfoot img{display:block;height:52px;margin:0 auto;opacity:.9}
+#shSet .row.first{margin-top:0}
+#shSet .mini{text-decoration:none;border-color:var(--line);font-size:14px}
+.sgroup .row:last-child{border-bottom:0;padding-bottom:0}
+.more{margin-top:10px}.more summary{font:500 13px var(--fu);color:var(--mute);cursor:pointer;padding:6px 2px;list-style:none}.more summary::before{content:"＋ "}.more[open] summary::before{content:"－ "}
 .linkb{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px;font:500 13px var(--fu)}
 .stgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 .stgrid div{background:var(--bg-deep);border-radius:14px;padding:12px 14px}
@@ -412,35 +438,50 @@ select.field{-webkit-appearance:none;appearance:none}
 </section>
 
 <section class="sheet" id="shSet" aria-label="الإعدادات">
-  <div class="grab"></div>
-  <h2>الإعدادات</h2>
-  <span class="lbl">اسمك في التحية</span>
-  <input type="text" class="field" id="sName" maxlength="24" enterkeyhint="done">
-  <span class="lbl">مدينتك (لأوقات الصلاة على الدرب)</span>
-  <select class="field" id="sCity"></select>
-  <span class="lbl">لون سيارتك</span>
-  <div class="seg" id="segPaint"></div>
-  <span class="lbl">حزام جانبي</span>
-  <div class="seg at" id="segTone"></div>
-  <div id="accList"></div>
-  <span class="lbl">تذكيرات</span>
-  <p class="note" style="margin-top:0">تطبيق الويب ما يقدر يذكّرك بنفسه. هذا ملف يضيف لتقويم جوالك تذكيرين يوميين: «ابدأ الطلعة» ٥:٤٥ الصبح و«اقفل الطلعة» ٩:٣٠ الليل، وتقدر تعدّل وقتهم من التقويم.</p>
-  <a class="ghost wide" id="icsLink" href="talaa-reminders.ics" style="text-decoration:none">أضف التذكيرين للتقويم</a>
-  <label class="row first"><span><b>عدد المحطات على الأيقونة</b><small>يبيّن كم محطة باقية لما يكون التطبيق مثبّت. يحتاج إذن الإشعارات، ويتحدّث لما تفتحه</small></span><input type="checkbox" class="sw" id="sBadge"></label>
-  <span class="lbl">صوت الإنجاز</span>
-  <div class="seg at" id="segVoice"></div>
-  <div id="recBox" hidden>
-    <p class="note" id="recNote">سجّل «كفو» بصوتك أو بصوت أي أحد تبيه. التسجيل ثانيتين بالكثير، ويتحفظ في جوالك بس.</p>
-    <div class="links"><button type="button" class="ghost" id="bRec">سجّل «كفو»</button><button type="button" class="sec" id="bPlay">اسمع</button></div>
+  <div class="sethead"><div class="grab"></div><div class="sh-row"><h2>الإعدادات</h2><button type="button" class="done-btn" data-close>تم</button></div></div>
+
+  <div class="sgroup"><h3>عنك</h3>
+    <label class="frow"><span>اسمك في التحية</span><input type="text" class="field" id="sName" maxlength="24" enterkeyhint="done"></label>
+    <label class="frow"><span>مدينتك</span><div class="selwrap"><select class="field" id="sCity"></select></div><small>لأوقات الصلاة على الدرب ولون السماء</small></label>
   </div>
-  <p class="note" id="ttsNote" hidden>ينطقها صوت الجوال العربي. لأفضل نطق سعودي: الإعدادات ثم تسهيلات الاستخدام ثم المحتوى المنطوق ثم الأصوات ثم العربية، وحمّل «ماجد» المحسّن.</p>
-  <span class="lbl">نسخة احتياطية</span>
-  <p class="note" style="margin-top:0">بياناتك محفوظة في جوالك بس. انسخها واحفظها في ملاحظاتك بين فترة وفترة.</p>
-  <div class="links"><button class="ghost" id="bExport">انسخ النسخة</button><button class="sec" id="bImportShow">استرجع نسخة</button></div>
-  <div id="impBox" hidden><textarea class="field" id="impT" placeholder="الصق النسخة هنا"></textarea><button class="pri wide" id="bImport">استرجع</button></div>
-  <p class="note" id="sVer"></p>
-  <picture><source srcset="harez-lockup-ar-reversed.svg" media="(prefers-color-scheme: dark)"><img src="harez-lockup-ar.svg" alt="حارز — لحياة أسهل" style="display:block;height:56px;margin:18px auto 0;opacity:.9" onerror="this.parentNode.remove()"></picture>
-  <div class="btns"><button type="button" class="pri" data-close>تم</button></div>
+
+  <div class="sgroup"><h3>المظهر</h3>
+    <div class="seg" id="segTheme"></div>
+  </div>
+
+  <div class="sgroup"><h3>سيارتك</h3>
+    <span class="lbl">اللون</span><div class="seg" id="segPaint"></div>
+    <span class="lbl">حزام جانبي</span><div class="seg" id="segTone"></div>
+    <span class="lbl">الكراج <small id="garageSub"></small></span><div class="garage" id="accList"></div>
+  </div>
+
+  <div class="sgroup"><h3>الصوت</h3>
+    <div class="seg grid2" id="segVoice"></div>
+    <div id="recBox" hidden>
+      <p class="note" id="recNote"></p>
+      <div class="links"><button type="button" class="ghost" id="bRec">سجّل «كفو»</button><button type="button" class="sec" id="bPlay">اسمع</button></div>
+    </div>
+    <p class="note" id="ttsNote" hidden>ينطقها صوت الجوال العربي. لنطق أوضح حمّل صوت «ماجد» من إعدادات الآيفون ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات.</p>
+  </div>
+
+  <div class="sgroup"><h3>التنبيهات</h3>
+    <label class="row first"><span><b>عدد المحطات على الأيقونة</b><small>يحتاج إذن الإشعارات، ويتحدّث لما تفتح التطبيق</small></span><input type="checkbox" class="sw" id="sBadge"></label>
+    <div class="row" style="cursor:default"><span><b>تذكيرين يوميين في تقويمك</b><small>«ابدأ الطلعة» ٥:٤٥ص و«اقفل الطلعة» ٩:٣٠م</small></span><a class="mini" id="icsLink" href="talaa-reminders.ics">أضفها</a></div>
+  </div>
+
+  <div class="sgroup"><h3>بياناتك</h3>
+    <p class="note" style="margin-top:0">بياناتك محفوظة داخل التطبيق في جوالك. إذا حذفت التطبيق من الشاشة الرئيسية تنحذف معه، فاحفظ نسخة في «الملفات» قبل.</p>
+    <p class="note" id="lastBk" style="margin-top:4px"></p>
+    <div class="links"><button class="ghost" id="bSaveFile">احفظ في الملفات</button><button class="sec" id="bLoadFile">استرجع من ملف</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>
+    <details class="more"><summary>طرق ثانية</summary>
+      <div class="links"><button class="sec" id="bExport">انسخ النص</button><button class="sec" id="bImportShow">الصق نص</button></div>
+      <div id="impBox" hidden><textarea class="field" id="impT" placeholder="الصق النسخة هنا"></textarea><button class="pri wide" id="bImport">استرجع</button></div>
+    </details>
+    <div class="links"><button class="sec" id="bSamples" hidden>امسح الأمثلة</button><button class="sec danger" id="bReset">ابدأ من الصفر</button></div>
+  </div>
+
+  <div class="sfoot"><picture><source srcset="harez-lockup-ar-reversed.svg" media="(prefers-color-scheme: dark)"><img src="harez-lockup-ar.svg" alt="حارز — لحياة أسهل" onerror="this.parentNode.remove()"></picture><p class="note" id="sVer"></p></div>
 </section>
 
 <div class="toast" id="toast" role="status"><span id="tm"></span><button id="ta" hidden></button></div>
@@ -449,7 +490,7 @@ select.field{-webkit-appearance:none;appearance:none}
 <script>
 {
 const $=s=>document.querySelector(s),root=document.documentElement;
-const VER='٧٫١';
+const VER='٧.٢';
 const KEY='talaa.v1';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const persist=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
@@ -460,7 +501,7 @@ const dayKey=(d=new Date())=>ymd(new Date(d.getTime()-SHIFT));
 const parseDay=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
 const addDays=(k,n)=>{const d=parseDay(k);d.setDate(d.getDate()+n);return ymd(d)};
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36);
-const nf=new Intl.NumberFormat('ar-SA-u-nu-arab');const N=n=>nf.format(n);
+const nf=new Intl.NumberFormat('ar-SA-u-nu-arab',{useGrouping:false,maximumFractionDigits:1});const N=n=>nf.format(n).replace(/\u066B/g,'.');
 const dF=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab',{weekday:'long',day:'numeric',month:'long'});
 let hF;try{hF=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab',{day:'numeric',month:'long'})}catch(e){hF=null}
 const tF=new Intl.DateTimeFormat('ar-SA-u-nu-arab',{hour:'numeric',minute:'2-digit',hour12:true});
@@ -851,7 +892,7 @@ function openWeek(){
   const km=days.reduce((a,k)=>a+(k===st.day?kmToday():(st.km[k]||0)),0),half=days.filter(k=>(k===st.day?ratioToday():st.log[k]||0)>=.5).length,full=days.filter(k=>(k===st.day?ratioToday():st.log[k]||0)>=.999).length;
   $('#wSub').textContent=`آخر ٧ أيام: ${N(km)} كم · ${N(half)} أيام قطعت نصها أو أكثر · ${N(full)} كاملة`;
   const B=$('#wBody');B.innerHTML='';
-  const ef=estFactor();const p=document.createElement('p');p.className='note';p.textContent=ef?`مهامك تاخذ تقريباً ${nf.format(Math.round(ef*10)/10)} ضعف تقديرك. خطّط على هالأساس.`:'لو تحدد «كم تتوقع تاخذ» للمهام، أقول لك هنا كم تاخذ فعلاً مقارنة بتقديرك.';B.append(p);
+  const ef=estFactor();const p=document.createElement('p');p.className='note';p.textContent=ef?`مهامك تاخذ تقريباً ${N(Math.round(ef*10)/10)} ضعف تقديرك. خطّط على هالأساس.`:'لو تحدد «كم تتوقع تاخذ» للمهام، أقول لك هنا كم تاخذ فعلاً مقارنة بتقديرك.';B.append(p);
   const stuck=[...st.tasks,...st.tomorrow].filter(t=>!t.done&&!t.daily&&(t.carry||0)>=2);
   if(stuck.length){const h=document.createElement('span');h.className='lbl';h.textContent='محطات تتأجّل دايم';B.append(h);const ul=document.createElement('ul');ul.className='list';stuck.forEach(t=>{const sm=document.createElement('button');sm.className='mini';sm.textContent='للشنطة';sm.dataset.wpk=t.id;ul.append(li(t,[sm]))});B.append(ul)}
   const h2=document.createElement('span');h2.className='lbl';h2.textContent=st.pocket.length?`في الشنطة (${N(st.pocket.length)})`:'الشنطة فاضية';B.append(h2);
@@ -887,10 +928,11 @@ function drawCar(){root.classList.toggle('gold',st.car.paint==='gold');const tn=
 function renderCarSettings(){
   $('#segPaint').innerHTML=[['harez','حارز (أبيض)'],['gold','ذهبي (سيارتك)']].map(([v,n])=>`<label><input type="radio" name="paint" value="${v}" ${(st.car.paint||'harez')===v?'checked':''}><span>${n}</span></label>`).join('');
   $('#segTone').innerHTML=TONES.map((t,i)=>`<label><input type="radio" name="tone" value="${i}" ${i===(st.car.tone||0)?'checked':''}><span>${t[0]}</span></label>`).join('');
-  $('#accList').innerHTML=MIL.map(([km,id,name])=>{const u=st.unlocked.includes(id);return `<label class="row${id==='lights'?' first':''}" style="${u?'':'opacity:.55'}"><span><b>${name}</b><small>${u?'انفتحت':'تنفتح لما يوصل العدّاد '+N(km)+' كم'}</small></span><input type="checkbox" class="sw" data-acc="${id}" ${u?'':'disabled'} ${st.car.acc[id]&&u?'checked':''}></label>`}).join('')}
+  $('#accList').innerHTML=MIL.map(([km,id,name])=>{const u=st.unlocked.includes(id),on=u&&st.car.acc[id];return `<button type="button" class="gacc${on?' on':''}" data-acc="${id}" ${u?'':'disabled'}>${name}<small>${!u?'عند '+N(km)+' كم':on?'مركّبة':'مفكوكة'}</small></button>`}).join('');
+  $('#garageSub').textContent=`فتحت ${N(st.unlocked.length)} من ${N(MIL.length)}`}
 $('#segPaint').addEventListener('change',e=>{st.car.paint=e.target.value;persist(st);drawCar()});
 $('#segTone').addEventListener('change',e=>{st.car.tone=+e.target.value;persist(st);drawCar()});
-$('#accList').addEventListener('change',e=>{const id=e.target.dataset.acc;if(!id)return;st.car.acc[id]=e.target.checked;persist(st);drawCar()});
+$('#accList').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b||b.disabled)return;const id=b.dataset.acc;st.car.acc[id]=!st.car.acc[id];persist(st);drawCar();renderCarSettings()});
 
 
 // ———— الرقم على الأيقونة ————
@@ -931,12 +973,37 @@ $('#tplSave').addEventListener('click',()=>{const und=st.tasks.filter(t=>!t.done
   tpls().push({name:nm,tasks:st.tasks.map(t=>({text:t.text,w:t.w||2,at:t.at||0,est:t.est||0,daily:!!t.daily,subs:t.subs?t.subs.map(x=>x.t):undefined}))});persist(st);openTpl();toast('انحفظ القالب: '+nm)});
 $('#bTpl').addEventListener('click',openTpl);$('#aTpl').addEventListener('click',openTpl);
 
+// ———— المظهر ————
+const THEMES=[['auto','تلقائي'],['light','فاتح'],['dark','داكن']];
+function applyTheme(){const t=st.theme||'auto';if(t==='auto')delete root.dataset.theme;else root.dataset.theme=t}
+function renderTheme(){$('#segTheme').innerHTML=THEMES.map(([v,n])=>`<label><input type="radio" name="theme" value="${v}" ${(st.theme||'auto')===v?'checked':''}><span>${n}</span></label>`).join('')}
+$('#segTheme').addEventListener('change',e=>{st.theme=e.target.value;persist(st);applyTheme()});
+applyTheme();
+// ———— بياناتك: نسخة في ملف ————
+function bkName(){return `talaa-backup-${st.day}.json`}
+function restoreFrom(txt){try{const v=JSON.parse(txt);if(!v||!Array.isArray(v.tasks))throw 0;st=v;['pocket','tomorrow','unlocked'].forEach(k=>st[k]=st[k]||[]);['log','km','notes','dw'].forEach(k=>st[k]=st[k]||{});st.car=st.car||{tone:0,acc:{}};st.hours=st.hours||new Array(24).fill(0);
+  rollover();save();PT=prayers(st.day,st.city);applyTheme();drawCar();loadKafu();rebuild();closeSheets();toast('رجعت بياناتك كاملة');return true}catch(e){toast('هذا الملف مو نسخة من «طلعة اليوم»');return false}}
+function markBk(){st.lastBackup=Date.now();persist(st);showBk()}
+function showBk(){const t=st.lastBackup;$('#lastBk').textContent=t?'آخر نسخة: '+dF.format(new Date(t)):'ما أخذت نسخة للحين.'}
+$('#bSaveFile').addEventListener('click',async()=>{const txt=JSON.stringify(st),name=bkName();
+  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'نسخة طلعة اليوم'});markBk();toast('اختر «حفظ في الملفات» من القائمة لو ما اخترته');return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);markBk();toast('انحفظ الملف في التنزيلات')}catch(e){toast('ما قدرنا نحفظ الملف هنا. استخدم «انسخ النص»')}});
+$('#bLoadFile').addEventListener('click',()=>$('#bkFile').click());
+$('#bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreFrom(String(r.result));r.readAsText(f);e.target.value=''});
+// ———— بياناتك ————
+$('#bSamples').addEventListener('click',()=>{const old=JSON.stringify(st);['tasks','pocket','tomorrow'].forEach(k=>st[k]=st[k].filter(t=>!t.sample));save();rebuild();renderList();$('#bSamples').hidden=true;
+  toast('انمسحت محطات الأمثلة','تراجع',()=>{st=JSON.parse(old);save();rebuild();renderList()})});
+let resetArm=0;
+$('#bReset').addEventListener('click',e=>{const b=e.currentTarget;if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='متأكد؟ اضغط مرة ثانية';setTimeout(()=>{b.textContent='ابدأ من الصفر'},4000);return}
+  const old=JSON.stringify(st);const keep={name:st.name,city:st.city,voice:st.voice,kafu:st.kafu,theme:st.theme,badge:st.badge};
+  st={day:dayKey(),tasks:[],pocket:[],tomorrow:[],log:{},km:{},dw:{},notes:{},closed:null,car:{tone:0,acc:{}},unlocked:[],hours:new Array(24).fill(0),doneTotal:0,templates:null,morning:dayKey(),...keep};
+  save();rebuild();renderList();closeSheets();b.textContent='ابدأ من الصفر';resetArm=0;toast('بدأت من الصفر','تراجع',()=>{st=JSON.parse(old);save();rebuild();renderList()})});
 // ———— الإعدادات ————
 $('#sCity').innerHTML=CITIES.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
-$('#bSet').addEventListener('click',()=>{renderCarSettings();$('#sBadge').checked=!!st.badge;$('#sName').value=st.name||'';$('#sCity').value=st.city||'riyadh';renderVoice();$('#impBox').hidden=true;$('#sVer').textContent='طلعة اليوم · الإصدار '+VER+' · بهوية حارز';openSheet($('#shSet'))});
+$('#bSet').addEventListener('click',()=>{renderCarSettings();renderTheme();showBk();$('#bSamples').hidden=!st.tasks.concat(st.pocket,st.tomorrow).some(t=>t.sample);$('#shSet').scrollTop=0;$('#sBadge').checked=!!st.badge;$('#sName').value=st.name||'';$('#sCity').value=st.city||'riyadh';renderVoice();$('#impBox').hidden=true;$('#sVer').textContent='طلعة اليوم · الإصدار '+VER;openSheet($('#shSet'))});
 $('#sName').addEventListener('input',e=>{st.name=e.target.value.trim();persist(st);refresh()});
 $('#sCity').addEventListener('change',e=>{st.city=e.target.value;PT=prayers(st.day,st.city);persist(st);sky();rebuild()});
-const VOICES=[['tts','كفو (صوت الجوال)'],['rec','كفو (بصوتك)'],['engine','مكينة'],['off','بدون']];
+const VOICES=[['tts','كفو · صوت الجوال'],['rec','كفو · بصوتك'],['engine','مكينة'],['off','بدون صوت']];
 function renderVoice(){$('#segVoice').innerHTML=VOICES.map(([v,n])=>`<label><input type="radio" name="voice" value="${v}" ${st.voice===v?'checked':''}><span>${n}</span></label>`).join('');
   $('#recBox').hidden=st.voice!=='rec';$('#ttsNote').hidden=st.voice!=='tts';$('#bPlay').disabled=!st.kafu;$('#recNote').textContent=st.kafu?'عندك تسجيل محفوظ. تقدر تسمعه أو تسجّل غيره.':'سجّل «كفو» بصوتك أو بصوت أي أحد تبيه. التسجيل ثانيتين بالكثير، ويتحفظ في جوالك بس.'}
 $('#segVoice').addEventListener('change',e=>{st.voice=e.target.value;persist(st);renderVoice();unlocked=false;unlock();if(st.voice==='rec'&&!st.kafu)return;sound()});
@@ -954,9 +1021,9 @@ $('#bRec').addEventListener('click',async()=>{
   }catch(e){toast('ما قدرنا نوصل للمايك. اسمح للتطبيق باستخدامه من إعدادات Safari')}
 });
 $('#bPlay').addEventListener('click',()=>{unlock();if(kafuBuf)playBuf(kafuBuf);else toast('ما فيه تسجيل بعد')});
-$('#bExport').addEventListener('click',async()=>{const txt=JSON.stringify(st);try{await navigator.clipboard.writeText(txt);toast('انسخت. الصقها في ملاحظاتك')}catch(e){$('#impBox').hidden=false;$('#impT').value=txt;$('#impT').select();toast('انسخ النص من المربع')}});
+$('#bExport').addEventListener('click',async()=>{const txt=JSON.stringify(st);try{await navigator.clipboard.writeText(txt);markBk();toast('انسخت. الصقها في ملاحظاتك')}catch(e){$('#impBox').hidden=false;$('#impT').value=txt;$('#impT').select();toast('انسخ النص من المربع')}});
 $('#bImportShow').addEventListener('click',()=>{$('#impBox').hidden=false;$('#impT').value='';$('#impT').focus()});
-$('#bImport').addEventListener('click',()=>{try{const v=JSON.parse($('#impT').value);if(!v||!Array.isArray(v.tasks))throw 0;st=v;['pocket','tomorrow'].forEach(k=>st[k]=st[k]||[]);['log','km','notes'].forEach(k=>st[k]=st[k]||{});rollover();save();PT=prayers(st.day,st.city);rebuild();closeSheets();toast('رجعت بياناتك')}catch(e){toast('النص مو نسخة صحيحة')}});
+$('#bImport').addEventListener('click',()=>restoreFrom($('#impT').value));
 $('#streak').addEventListener('click',()=>{const s=streakInfo();toast(`${N(s.n)} ${arDays(s.n)} متتالية. نص الدرب يحسب، ولك ${s.left===2?'جالونين':s.left===1?'جالون':'صفر'} احتياط هالشهر`)});
 $('#odo').addEventListener('click',()=>{const o=odo(),nx=MIL.find(m=>m[0]>o);toast(`العدّاد ${N(o)} كم.`+(nx?` باقي ${N(nx[0]-o)} كم وتنفتح لك: ${nx[2]}`:' فتحت كل إضافات السيارة'))});
 
