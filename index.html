@@ -319,12 +319,16 @@ select.field{-webkit-appearance:none;appearance:none}
 .seg.grid2{display:grid;grid-template-columns:1fr 1fr}
 .seg.grid2 span{height:42px;font-size:14px}
 .lbl small{font-weight:500;color:var(--mute);margin-inline-start:6px}
+.carprev{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--bg-deep);border-radius:18px;padding:14px 0 8px;margin-bottom:10px}
+.carprev svg{width:74px;height:130px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18));transform:rotate(-90deg);margin:-26px 0}
+.carprev small{font:500 12px var(--fu);color:var(--mute)}
+.carprev svg.pop{animation:pop .35s var(--ease)}@keyframes pop{50%{transform:rotate(-90deg) scale(1.12)}}
+.gacc.locked{opacity:.5;border-style:dashed}
 .garage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .gacc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:none;font:600 13px/1.3 var(--fu);color:var(--ink);padding:8px 4px;text-align:center}
 .gacc small{font:500 11px var(--fu);color:var(--mute)}
 .gacc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .gacc.on small{color:var(--ink)}
-.gacc:disabled{opacity:.45;border-style:dashed}
 .sfoot{text-align:center;padding:22px 0 6px}.sfoot img{display:block;height:52px;margin:0 auto;opacity:.9}
 #shSet .row.first{margin-top:0}
 #shSet .mini{text-decoration:none;border-color:var(--line);font-size:14px}
@@ -452,7 +456,7 @@ select.field{-webkit-appearance:none;appearance:none}
   <div class="sgroup"><h3>سيارتك</h3>
     <span class="lbl">اللون</span><div class="seg" id="segPaint"></div>
     <span class="lbl">حزام جانبي</span><div class="seg" id="segTone"></div>
-    <span class="lbl">الكراج <small id="garageSub"></small></span><div class="garage" id="accList"></div>
+    <span class="lbl">الكراج <small id="garageSub"></small></span><div class="carprev"><svg viewBox="0 0 44 78" id="carPrev"></svg><small id="prevNote">كذا تطلع سيارتك على الدرب</small></div><div class="garage" id="accList"></div>
   </div>
 
   <div class="sgroup"><h3>الصوت</h3>
@@ -490,7 +494,7 @@ select.field{-webkit-appearance:none;appearance:none}
 <script>
 {
 const $=s=>document.querySelector(s),root=document.documentElement;
-const VER='٧.٢';
+const VER='٧.٣';
 const KEY='talaa.v1';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const persist=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
@@ -922,17 +926,22 @@ const ACC={lights:'<g fill="#FFFFFF" stroke="#3A3A3A" stroke-width=".6"><circle 
  spare2:'<circle cx="22" cy="41" r="5.6" fill="#2A211B"/><circle cx="22" cy="41" r="2.2" fill="var(--car3)"/>',
  flag:'<path d="M38 66v-1" stroke="#3A2E25"/><path d="M38.5 58l6 2.2-6 2.4z" fill="var(--acc)"/><circle cx="38" cy="64" r="1.2" fill="#3A2E25"/>',
  bigrack:'<g stroke="#757575" stroke-width="1" opacity=".9" fill="none"><rect x="9.5" y="30.5" width="25" height="31" rx="2"/><path d="M9.5 36h25M9.5 42h25M9.5 48h25M9.5 54h25M17.5 30.5v31M26.5 30.5v31"/></g>'};
-function drawCar(){root.classList.toggle('gold',st.car.paint==='gold');const tn=(TONES[st.car.tone||0]||TONES[0])[1];let h='<use href="#truck"/>';
+function carMarkup(extra){const tn=(TONES[st.car.tone||0]||TONES[0])[1];let h='<use href="#truck"/>';
   if(tn)h+=`<rect x="6.6" y="5.6" width="30.8" height="64.8" rx="6.2" fill="none" stroke="${tn}" stroke-width="2.6"/>`;
-  ['bigrack','spare2','jer','lights','winch','flag'].forEach(k=>{if(st.car.acc[k]&&st.unlocked.includes(k))h+=ACC[k]});$('#carSvg').innerHTML=h}
+  ['bigrack','spare2','jer','lights','winch','flag'].forEach(k=>{if((st.car.acc[k]&&st.unlocked.includes(k))||k===extra)h+=ACC[k]});return h}
+function drawCar(extra){root.classList.toggle('gold',st.car.paint==='gold');$('#carSvg').innerHTML=carMarkup();const pv=$('#carPrev');if(pv){pv.innerHTML=carMarkup(extra);pv.classList.remove('pop');void pv.getBBox;requestAnimationFrame(()=>pv.classList.add('pop'))}}
 function renderCarSettings(){
   $('#segPaint').innerHTML=[['harez','حارز (أبيض)'],['gold','ذهبي (سيارتك)']].map(([v,n])=>`<label><input type="radio" name="paint" value="${v}" ${(st.car.paint||'harez')===v?'checked':''}><span>${n}</span></label>`).join('');
   $('#segTone').innerHTML=TONES.map((t,i)=>`<label><input type="radio" name="tone" value="${i}" ${i===(st.car.tone||0)?'checked':''}><span>${t[0]}</span></label>`).join('');
-  $('#accList').innerHTML=MIL.map(([km,id,name])=>{const u=st.unlocked.includes(id),on=u&&st.car.acc[id];return `<button type="button" class="gacc${on?' on':''}" data-acc="${id}" ${u?'':'disabled'}>${name}<small>${!u?'عند '+N(km)+' كم':on?'مركّبة':'مفكوكة'}</small></button>`}).join('');
+  $('#accList').innerHTML=MIL.map(([km,id,name])=>{const u=st.unlocked.includes(id),on=u&&st.car.acc[id];return `<button type="button" class="gacc${on?' on':''}${u?'':' locked'}" data-acc="${id}" aria-pressed="${on?'true':'false'}">${name}<small>${!u?'عند '+N(km)+' كم':on?'مركّبة':'مفكوكة'}</small></button>`}).join('');
   $('#garageSub').textContent=`فتحت ${N(st.unlocked.length)} من ${N(MIL.length)}`}
 $('#segPaint').addEventListener('change',e=>{st.car.paint=e.target.value;persist(st);drawCar()});
 $('#segTone').addEventListener('change',e=>{st.car.tone=+e.target.value;persist(st);drawCar()});
-$('#accList').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b||b.disabled)return;const id=b.dataset.acc;st.car.acc[id]=!st.car.acc[id];persist(st);drawCar();renderCarSettings()});
+let prevT=0;
+$('#accList').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b)return;const id=b.dataset.acc;
+  if(!st.unlocked.includes(id)){const km=MIL.find(m=>m[1]===id)[0],left=Math.max(0,Math.ceil(km-odo()));drawCar(id);$('#prevNote').textContent='معاينة: '+MIL.find(m=>m[1]===id)[2];
+    clearTimeout(prevT);prevT=setTimeout(()=>{drawCar();$('#prevNote').textContent='كذا تطلع سيارتك على الدرب'},2200);toast(`تنفتح عند ${N(km)} كم. باقي لك ${N(left)} كم`);return}
+  st.car.acc[id]=!st.car.acc[id];persist(st);drawCar();renderCarSettings()});
 
 
 // ———— الرقم على الأيقونة ————
@@ -1000,7 +1009,7 @@ $('#bReset').addEventListener('click',e=>{const b=e.currentTarget;if(Date.now()-
   save();rebuild();renderList();closeSheets();b.textContent='ابدأ من الصفر';resetArm=0;toast('بدأت من الصفر','تراجع',()=>{st=JSON.parse(old);save();rebuild();renderList()})});
 // ———— الإعدادات ————
 $('#sCity').innerHTML=CITIES.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
-$('#bSet').addEventListener('click',()=>{renderCarSettings();renderTheme();showBk();$('#bSamples').hidden=!st.tasks.concat(st.pocket,st.tomorrow).some(t=>t.sample);$('#shSet').scrollTop=0;$('#sBadge').checked=!!st.badge;$('#sName').value=st.name||'';$('#sCity').value=st.city||'riyadh';renderVoice();$('#impBox').hidden=true;$('#sVer').textContent='طلعة اليوم · الإصدار '+VER;openSheet($('#shSet'))});
+$('#bSet').addEventListener('click',()=>{renderCarSettings();drawCar();renderTheme();showBk();$('#bSamples').hidden=!st.tasks.concat(st.pocket,st.tomorrow).some(t=>t.sample);$('#shSet').scrollTop=0;$('#sBadge').checked=!!st.badge;$('#sName').value=st.name||'';$('#sCity').value=st.city||'riyadh';renderVoice();$('#impBox').hidden=true;$('#sVer').textContent='طلعة اليوم · الإصدار '+VER;openSheet($('#shSet'))});
 $('#sName').addEventListener('input',e=>{st.name=e.target.value.trim();persist(st);refresh()});
 $('#sCity').addEventListener('change',e=>{st.city=e.target.value;PT=prayers(st.day,st.city);persist(st);sky();rebuild()});
 const VOICES=[['tts','كفو · صوت الجوال'],['rec','كفو · بصوتك'],['engine','مكينة'],['off','بدون صوت']];
