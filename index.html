@@ -427,7 +427,13 @@ select.field{-webkit-appearance:none;appearance:none}
   <p class="note" style="margin-top:0">تطبيق الويب ما يقدر يذكّرك بنفسه. هذا ملف يضيف لتقويم جوالك تذكيرين يوميين: «ابدأ الطلعة» ٥:٤٥ الصبح و«اقفل الطلعة» ٩:٣٠ الليل، وتقدر تعدّل وقتهم من التقويم.</p>
   <a class="ghost wide" id="icsLink" href="talaa-reminders.ics" style="text-decoration:none">أضف التذكيرين للتقويم</a>
   <label class="row first"><span><b>عدد المحطات على الأيقونة</b><small>يبيّن كم محطة باقية لما يكون التطبيق مثبّت. يحتاج إذن الإشعارات، ويتحدّث لما تفتحه</small></span><input type="checkbox" class="sw" id="sBadge"></label>
-  <label class="row"><span><b>صوت المكينة</b><small>يتبع زر الصامت في جوالك</small></span><input type="checkbox" class="sw" id="sSound"></label>
+  <span class="lbl">صوت الإنجاز</span>
+  <div class="seg at" id="segVoice"></div>
+  <div id="recBox" hidden>
+    <p class="note" id="recNote">سجّل «كفو» بصوتك أو بصوت أي أحد تبيه. التسجيل ثانيتين بالكثير، ويتحفظ في جوالك بس.</p>
+    <div class="links"><button type="button" class="ghost" id="bRec">سجّل «كفو»</button><button type="button" class="sec" id="bPlay">اسمع</button></div>
+  </div>
+  <p class="note" id="ttsNote" hidden>ينطقها صوت الجوال العربي. لأفضل نطق سعودي: الإعدادات ثم تسهيلات الاستخدام ثم المحتوى المنطوق ثم الأصوات ثم العربية، وحمّل «ماجد» المحسّن.</p>
   <span class="lbl">نسخة احتياطية</span>
   <p class="note" style="margin-top:0">بياناتك محفوظة في جوالك بس. انسخها واحفظها في ملاحظاتك بين فترة وفترة.</p>
   <div class="links"><button class="ghost" id="bExport">انسخ النسخة</button><button class="sec" id="bImportShow">استرجع نسخة</button></div>
@@ -443,7 +449,7 @@ select.field{-webkit-appearance:none;appearance:none}
 <script>
 {
 const $=s=>document.querySelector(s),root=document.documentElement;
-const VER='٦٫٠';
+const VER='٧٫٠';
 const KEY='talaa.v1';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const persist=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
@@ -634,15 +640,34 @@ function drawLog(){
   const wk=vals.reduce((a,v)=>a+v,0);$('#logSub').textContent=`${N(wk)} كم هالأسبوع`;
 }
 
-// ———— الصوت: مكينة خفيفة ————
+// ———— الصوت ————
 let AC=null;
-function sound(kind){
-  if(!st.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+function engine(kind){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
   if(kind==='fin'){[392,494,587].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.1);g.gain.linearRampToValueAtTime(.14,t+i*.1+.01);g.gain.exponentialRampToValueAtTime(.0008,t+i*.1+.7);o.connect(g).connect(AC.destination);o.start(t+i*.1);o.stop(t+i*.1+.8)});return}
   const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=520;
   const a=kind==='up'?110:62,b=kind==='up'?58:(118+Math.random()*14);o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+.22);o.frequency.exponentialRampToValueAtTime(a*.9,t+.42);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.0008,t+.45);o.connect(f).connect(g).connect(AC.destination);o.start(t);o.stop(t+.5)}catch(e){}
 }
+// «كفو» — بصوتك المسجّل، أو بصوت الجوال السعودي، أو المكينة
+if(st.voice==null)st.voice=st.sound===false?'off':'tts';
+let kafuBuf=null,ttsVoice=null,unlocked=false;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();ttsVoice=vs.find(v=>/ar[-_]SA/i.test(v.lang)&&/majed|ماجد/i.test(v.name))||vs.find(v=>/ar[-_]SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(txt){try{if(!('speechSynthesis' in window))return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=(ttsVoice&&ttsVoice.lang)||'ar-SA';if(ttsVoice)u.voice=ttsVoice;u.rate=.95;u.pitch=1.05;u.volume=1;speechSynthesis.speak(u);return true}catch(e){return false}}
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+async function loadKafu(){kafuBuf=null;if(!st.kafu)return;try{const b=await (await fetch(st.kafu)).arrayBuffer();kafuBuf=await new Promise((res,rej)=>ac().decodeAudioData(b,res,rej))}catch(e){kafuBuf=null}}
+function playBuf(buf,rate){try{const a=ac(),src=a.createBufferSource(),g=a.createGain();src.buffer=buf;src.playbackRate.value=rate||1;g.gain.value=1;src.connect(g).connect(a.destination);src.start();return true}catch(e){return false}}
+function unlock(){if(unlocked)return;unlocked=true;try{ac()}catch(e){}try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+document.addEventListener('pointerdown',unlock,{capture:true});
+function sound(kind){
+  const v=st.voice||'tts';if(v==='off')return;
+  if(v==='engine'){engine(kind);return}
+  if(kind==='up'){engine('up');return}
+  if(v==='rec'&&kafuBuf){playBuf(kafuBuf,kind==='fin'?.96:1);if(kind==='fin')setTimeout(()=>engine('fin'),kafuBuf.duration*1000+80);return}
+  const ok=say(kind==='fin'?'كَفُو والله! وصلت المخيّم':'كَفُو');if(!ok)engine(kind);
+}
+loadKafu();
 const hap=$('#hap');const buzz=()=>{try{hap.click()}catch(e){}};
 function dust(){const n=st.tasks.length;for(let i=0;i<4;i++){const d=document.createElement('i');d.className='dust';const x=tx(G-(G-P[dc()]+off))+(i%2?10:-10),y=G+34;
   d.style.setProperty('--t',`translate(${x}px,${y}px)`);d.style.setProperty('--dx',(i%2?14:-14)+'px');d.style.animationDelay=i*60+'ms';stage.append(d);setTimeout(()=>d.remove(),900)}}
@@ -903,10 +928,27 @@ $('#bTpl').addEventListener('click',openTpl);$('#aTpl').addEventListener('click'
 
 // ———— الإعدادات ————
 $('#sCity').innerHTML=CITIES.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
-$('#bSet').addEventListener('click',()=>{renderCarSettings();$('#sBadge').checked=!!st.badge;$('#sName').value=st.name||'';$('#sCity').value=st.city||'riyadh';$('#sSound').checked=!!st.sound;$('#impBox').hidden=true;$('#sVer').textContent='طلعة اليوم · الإصدار '+VER+' · بهوية حارز';openSheet($('#shSet'))});
+$('#bSet').addEventListener('click',()=>{renderCarSettings();$('#sBadge').checked=!!st.badge;$('#sName').value=st.name||'';$('#sCity').value=st.city||'riyadh';renderVoice();$('#impBox').hidden=true;$('#sVer').textContent='طلعة اليوم · الإصدار '+VER+' · بهوية حارز';openSheet($('#shSet'))});
 $('#sName').addEventListener('input',e=>{st.name=e.target.value.trim();persist(st);refresh()});
 $('#sCity').addEventListener('change',e=>{st.city=e.target.value;PT=prayers(st.day,st.city);persist(st);sky();rebuild()});
-$('#sSound').addEventListener('change',e=>{st.sound=e.target.checked;persist(st);if(st.sound)sound()});
+const VOICES=[['tts','كفو (صوت الجوال)'],['rec','كفو (بصوتك)'],['engine','مكينة'],['off','بدون']];
+function renderVoice(){$('#segVoice').innerHTML=VOICES.map(([v,n])=>`<label><input type="radio" name="voice" value="${v}" ${st.voice===v?'checked':''}><span>${n}</span></label>`).join('');
+  $('#recBox').hidden=st.voice!=='rec';$('#ttsNote').hidden=st.voice!=='tts';$('#bPlay').disabled=!st.kafu;$('#recNote').textContent=st.kafu?'عندك تسجيل محفوظ. تقدر تسمعه أو تسجّل غيره.':'سجّل «كفو» بصوتك أو بصوت أي أحد تبيه. التسجيل ثانيتين بالكثير، ويتحفظ في جوالك بس.'}
+$('#segVoice').addEventListener('change',e=>{st.voice=e.target.value;persist(st);renderVoice();unlocked=false;unlock();if(st.voice==='rec'&&!st.kafu)return;sound()});
+let rec=null,recT=null;
+$('#bRec').addEventListener('click',async()=>{
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+    const chunks=[];rec=new MediaRecorder(stream,type?{mimeType:type}:undefined);
+    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    rec.onstop=()=>{clearTimeout(recT);stream.getTracks().forEach(t=>t.stop());$('#bRec').textContent='سجّل «كفو» من جديد';
+      const blob=new Blob(chunks,{type:rec.mimeType||type||'audio/mp4'});if(blob.size<800){toast('ما انسمع شي. جرّب مرة ثانية');return}
+      const fr=new FileReader();fr.onload=async()=>{st.kafu=fr.result;persist(st);await loadKafu();renderVoice();if(kafuBuf){playBuf(kafuBuf);toast('انحفظ صوتك. كفو!')}else toast('ما قدرنا نقرأ التسجيل، جرّب مرة ثانية')};fr.readAsDataURL(blob)};
+    rec.start();$('#bRec').textContent='وقّف التسجيل';toast('قل «كفو» الحين');recT=setTimeout(()=>rec&&rec.state==='recording'&&rec.stop(),2500);
+  }catch(e){toast('ما قدرنا نوصل للمايك. اسمح للتطبيق باستخدامه من إعدادات Safari')}
+});
+$('#bPlay').addEventListener('click',()=>{unlock();if(kafuBuf)playBuf(kafuBuf);else toast('ما فيه تسجيل بعد')});
 $('#bExport').addEventListener('click',async()=>{const txt=JSON.stringify(st);try{await navigator.clipboard.writeText(txt);toast('انسخت. الصقها في ملاحظاتك')}catch(e){$('#impBox').hidden=false;$('#impT').value=txt;$('#impT').select();toast('انسخ النص من المربع')}});
 $('#bImportShow').addEventListener('click',()=>{$('#impBox').hidden=false;$('#impT').value='';$('#impT').focus()});
 $('#bImport').addEventListener('click',()=>{try{const v=JSON.parse($('#impT').value);if(!v||!Array.isArray(v.tasks))throw 0;st=v;['pocket','tomorrow'].forEach(k=>st[k]=st[k]||[]);['log','km','notes'].forEach(k=>st[k]=st[k]||{});rollover();save();PT=prayers(st.day,st.city);rebuild();closeSheets();toast('رجعت بياناتك')}catch(e){toast('النص مو نسخة صحيحة')}});
